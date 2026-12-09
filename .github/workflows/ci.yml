@@ -28,7 +28,7 @@ jobs:
       - name: Verify migrations are up to date with the model
         run: |
           dotnet tool restore
-          dotnet dotnet-ef migrations has-pending-model-changes --project api --no-build -c Release
+          dotnet dotnet-ef migrations has-pending-model-changes --project api --no-build --configuration Release
 
   web:
     name: Web (typecheck + tests + build)
