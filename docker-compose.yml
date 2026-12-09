@@ -4,8 +4,11 @@ services:
     ports:
       - "8080:8080"
     environment:
-      # Pon "true" para cargar tickets de ejemplo la primera vez
-      Seed__DemoTickets: "false"
+      # MODO DEMO: cuentas con contraseñas públicas (ver README) y tickets de ejemplo.
+      # Para un uso real, pon DemoAccounts en "false" (se generarán contraseñas aleatorias
+      # que se muestran una vez en los logs) o define Seed__AdminPassword / Seed__TechnicianPassword.
+      Seed__DemoAccounts: "true"
+      Seed__DemoTickets: "true"
     volumes:
       - itsupportdesk-data:/data
 

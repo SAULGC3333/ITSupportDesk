@@ -4,6 +4,14 @@ using Microsoft.EntityFrameworkCore;
 
 namespace ITSupportDesk.Api.Data;
 
+// Contraseñas públicas del modo demo (Seed:DemoAccounts=true). Están en un repositorio
+// público a propósito: sirven para que cualquiera pruebe la app, nunca para producción.
+public static class DemoCredentials
+{
+    public const string AdminPassword = "Demo-Admin-2026";
+    public const string TechnicianPassword = "Demo-Tecnico-2026";
+}
+
 public static class DbInitializer
 {
     // Aplica las migraciones pendientes y crea los usuarios iniciales
@@ -16,8 +24,16 @@ public static class DbInitializer
 
         if (!await db.Users.AnyAsync())
         {
-            var adminPassword = PasswordGenerator.Create();
-            var techPassword = PasswordGenerator.Create();
+            // Contraseñas iniciales, por orden de prioridad:
+            //   1) Seed:AdminPassword / Seed:TechnicianPassword (configuración o variables de entorno)
+            //   2) Modo demo (Seed:DemoAccounts=true): contraseñas fijas y públicas, solo para demostraciones
+            //   3) Aleatorias, mostradas una sola vez en la consola (valor por defecto)
+            var demoMode = config.GetValue<bool>("Seed:DemoAccounts");
+
+            var adminPassword = config["Seed:AdminPassword"]
+                ?? (demoMode ? DemoCredentials.AdminPassword : PasswordGenerator.Create());
+            var techPassword = config["Seed:TechnicianPassword"]
+                ?? (demoMode ? DemoCredentials.TechnicianPassword : PasswordGenerator.Create());
 
             db.Users.Add(new User
             {
@@ -41,9 +57,20 @@ public static class DbInitializer
 
             Console.WriteLine();
             Console.WriteLine("==================================================");
-            Console.WriteLine(" USUARIOS INICIALES (esta es la única vez que se muestran)");
-            Console.WriteLine($"   admin   / {adminPassword}");
-            Console.WriteLine($"   tecnico / {techPassword}");
+
+            if (demoMode)
+            {
+                Console.WriteLine(" MODO DEMO: cuentas con contraseñas PÚBLICAS (no usar en producción)");
+                Console.WriteLine($"   admin   / {adminPassword}");
+                Console.WriteLine($"   tecnico / {techPassword}");
+            }
+            else
+            {
+                Console.WriteLine(" USUARIOS INICIALES (esta es la única vez que se muestran)");
+                Console.WriteLine($"   admin   / {adminPassword}");
+                Console.WriteLine($"   tecnico / {techPassword}");
+            }
+
             Console.WriteLine("==================================================");
             Console.WriteLine();
         }

@@ -30,19 +30,24 @@ A full-stack help-desk ticketing system: **ASP.NET Core 10 minimal API** + **Rea
 
 ## Getting started
 
+### Demo accounts
+
+`docker compose up` and `dotnet run` start in **demo mode**: two ready-to-use accounts and 12 sample tickets, so you can try both roles right away.
+
+| Role | User | Password |
+|---|---|---|
+| Administrador (full access) | `admin` | `Demo-Admin-2026` |
+| Técnico (cannot delete tickets or manage users) | `tecnico` | `Demo-Tecnico-2026` |
+
+> These passwords are public on purpose and only apply in demo mode. Without it (`Seed__DemoAccounts` unset), the app generates **random passwords printed once in the console**, or you can set your own with `Seed__AdminPassword` / `Seed__TechnicianPassword`. Never run a real deployment in demo mode.
+
 ### Option A — Docker
 
 ```bash
 docker compose up --build
 ```
 
-Open <http://localhost:8080>. The first start creates two accounts with **random passwords printed once in the logs**:
-
-```bash
-docker compose logs app | grep -A3 "USUARIOS INICIALES"
-```
-
-Set `Seed__DemoTickets: "true"` in `docker-compose.yml` to preload sample tickets.
+Open <http://localhost:8080> and sign in with a demo account. To run with random passwords instead, set `Seed__DemoAccounts: "false"` in `docker-compose.yml` and read them from `docker compose logs app`.
 
 ### Option B — Local development (hot reload)
 
@@ -58,9 +63,9 @@ npm install
 npm run dev
 ```
 
-The database file (`itsupportdesk.db`) is created and migrated automatically on first run. The initial `admin` / `tecnico` passwords are printed once in the API console.
+The database file (`itsupportdesk.db`) is created and migrated automatically on first run. `dotnet run` uses the `http` launch profile, which enables demo mode (accounts above plus sample tickets). To start without demo data, remove the `Seed__*` variables from `api/Properties/launchSettings.json`.
 
-To load sample tickets: `Seed__DemoTickets=true` (PowerShell: `$env:Seed__DemoTickets = "true"`).
+If you already ran the app before, delete `api/itsupportdesk.db*` once so the demo accounts are created: seeding only happens when the database has no users.
 
 ### Option C — Single process (production-like)
 
@@ -68,6 +73,8 @@ To load sample tickets: `Seed__DemoTickets=true` (PowerShell: `$env:Seed__DemoTi
 cd web && npm install && npm run build   # outputs to api/wwwroot
 cd .. && dotnet run --project api        # API serves the built UI on http://localhost:5251
 ```
+
+(Demo accounts apply here too, via the launch profile.)
 
 ## Roles & permissions
 
@@ -121,7 +128,7 @@ tests/                    xUnit integration + unit tests
 ## Tests
 
 ```bash
-dotnet test                 # 42 API tests (auth, permissions, validation, pagination, history, security)
+dotnet test                 # 47 API tests (auth, permissions, validation, pagination, history, seeding, security)
 cd web && npm test          # 19 frontend tests (components, API client, login)
 ```
 

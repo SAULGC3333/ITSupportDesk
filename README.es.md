@@ -30,19 +30,24 @@ Sistema de tickets para un servicio de soporte técnico: **API mínima de ASP.NE
 
 ## Cómo ejecutarlo
 
+### Cuentas de demostración
+
+`docker compose up` y `dotnet run` arrancan en **modo demo**: dos cuentas listas para usar y 12 tickets de ejemplo, para probar ambos roles de inmediato.
+
+| Rol | Usuario | Contraseña |
+|---|---|---|
+| Administrador (acceso total) | `admin` | `Demo-Admin-2026` |
+| Técnico (no puede eliminar tickets ni gestionar usuarios) | `tecnico` | `Demo-Tecnico-2026` |
+
+> Estas contraseñas son públicas a propósito y solo existen en modo demo. Sin él (`Seed__DemoAccounts` sin definir), la app genera **contraseñas aleatorias que se muestran una sola vez en la consola**, o puedes fijar las tuyas con `Seed__AdminPassword` / `Seed__TechnicianPassword`. Nunca uses el modo demo en un despliegue real.
+
 ### Opción A — Docker
 
 ```bash
 docker compose up --build
 ```
 
-Abre <http://localhost:8080>. En el primer arranque se crean dos cuentas con **contraseñas aleatorias que se muestran una sola vez en los logs**:
-
-```bash
-docker compose logs app
-```
-
-Pon `Seed__DemoTickets: "true"` en `docker-compose.yml` para cargar tickets de ejemplo.
+Abre <http://localhost:8080> e inicia sesión con una cuenta de demostración. Para usar contraseñas aleatorias, pon `Seed__DemoAccounts: "false"` en `docker-compose.yml` y léelas con `docker compose logs app`.
 
 ### Opción B — Desarrollo local (recarga en caliente)
 
@@ -58,9 +63,9 @@ npm install
 npm run dev
 ```
 
-La base de datos (`itsupportdesk.db`) se crea y migra sola. Las contraseñas iniciales de `admin` y `tecnico` aparecen una sola vez en la consola de la API.
+La base de datos (`itsupportdesk.db`) se crea y migra sola. `dotnet run` usa el perfil `http`, que activa el modo demo (cuentas de arriba y tickets de ejemplo). Para arrancar sin datos de demo, quita las variables `Seed__*` de `api/Properties/launchSettings.json`.
 
-Para cargar tickets de ejemplo: `Seed__DemoTickets=true` (PowerShell: `$env:Seed__DemoTickets = "true"`).
+Si ya habías ejecutado la app antes, borra `api/itsupportdesk.db*` una vez para que se creen las cuentas de demo: los datos iniciales solo se crean cuando la base no tiene usuarios.
 
 ### Opción C — Un solo proceso (como producción)
 
@@ -105,7 +110,7 @@ tests/                    Pruebas de integración y unitarias (xUnit)
 ## Pruebas
 
 ```bash
-dotnet test                 # 42 pruebas de la API (auth, permisos, validación, paginación, historial, seguridad)
+dotnet test                 # 47 pruebas de la API (auth, permisos, validación, paginación, historial, datos iniciales, seguridad)
 cd web && npm test          # 19 pruebas del frontend (componentes, cliente de la API, login)
 ```
 
