@@ -26,3 +26,6 @@ api/wwwroot/
 *.log
 Thumbs.db
 .DS_Store
+
+# Notas locales para Claude Code (no se publican)
+CLAUDE.md
