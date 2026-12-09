@@ -2,6 +2,8 @@
 
 [English](README.md)
 
+[![CI](https://github.com/SAULGC3333/ITSupportDesk/actions/workflows/ci.yml/badge.svg)](https://github.com/SAULGC3333/ITSupportDesk/actions/workflows/ci.yml)
+
 Sistema de tickets para un servicio de soporte técnico: **API mínima de ASP.NET Core 10** + **React 19 / TypeScript** + **SQLite (EF Core)**, con autenticación por cookie, permisos por rol, paginación en el servidor e historial de auditoría por ticket.
 
 ![Dashboard](docs/screenshots/02-dashboard.png)

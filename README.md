@@ -4,9 +4,7 @@
 
 A full-stack help-desk ticketing system: **ASP.NET Core 10 minimal API** + **React 19 / TypeScript** + **SQLite (EF Core)**, with cookie authentication, role-based permissions, server-side pagination, and a per-ticket audit trail.
 
-<!-- Once the repo is on GitHub, add the CI badge here:
-[![CI](https://github.com/<user>/<repo>/actions/workflows/ci.yml/badge.svg)](https://github.com/<user>/<repo>/actions/workflows/ci.yml)
--->
+[![CI](https://github.com/SAULGC3333/ITSupportDesk/actions/workflows/ci.yml/badge.svg)](https://github.com/SAULGC3333/ITSupportDesk/actions/workflows/ci.yml)
 
 ![Dashboard](docs/screenshots/02-dashboard.png)
 
