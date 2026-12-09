@@ -1,0 +1,28 @@
+# .NET
+bin/
+obj/
+*.user
+.vs/
+TestResults/
+
+# Base de datos local (contiene usuarios y hashes de contraseña)
+*.db
+*.db-shm
+*.db-wal
+
+# Frontend
+node_modules/
+web/dist/
+web/coverage/
+*.tsbuildinfo
+
+# Interfaz compilada: la genera `npm run build` (la API la sirve desde aquí)
+api/wwwroot/
+
+# Editor / sistema
+.idea/
+.vscode/
+.claude/
+*.log
+Thumbs.db
+.DS_Store
