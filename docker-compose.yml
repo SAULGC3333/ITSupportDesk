@@ -1,0 +1,13 @@
+services:
+  app:
+    build: .
+    ports:
+      - "8080:8080"
+    environment:
+      # Pon "true" para cargar tickets de ejemplo la primera vez
+      Seed__DemoTickets: "false"
+    volumes:
+      - itsupportdesk-data:/data
+
+volumes:
+  itsupportdesk-data:
