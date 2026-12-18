@@ -9,6 +9,8 @@ public static class LoginThrottle
     private const int MaxFailures = 5;
     private static readonly TimeSpan Window = TimeSpan.FromMinutes(5);
 
+    // ConcurrentDictionary porque varias peticiones de login pueden llegar al mismo tiempo.
+    // La clave la arma AuthEndpoints ("ip|usuario"); el valor es (fallos, desde cuándo).
     private static readonly ConcurrentDictionary<string, (int Count, DateTime Since)> Attempts = new();
 
     public static bool IsLocked(string key)
@@ -16,6 +18,7 @@ public static class LoginThrottle
         if (!Attempts.TryGetValue(key, out var entry))
             return false;
 
+        // Si ya pasaron los 5 minutos, se perdona el historial de fallos y se desbloquea.
         if (DateTime.UtcNow - entry.Since > Window)
         {
             Attempts.TryRemove(key, out _);

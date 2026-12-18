@@ -14,6 +14,9 @@ import { errorText } from "../format";
 import { useDebounce } from "../hooks/useDebounce";
 import type { CurrentUser, Ticket, TicketPage, TicketQuery } from "../types";
 
+// DASHBOARD: pantalla principal. Es la dueña del estado de la lista (página, tamaño, búsqueda,
+// filtros) y reparte el trabajo a los componentes de components/. Este código se conecta con
+// GET /api/tickets (TicketEndpoints.cs) a través de api.listTickets.
 interface DashboardProps {
   user: CurrentUser;
   onLogout: () => void;
@@ -22,6 +25,8 @@ interface DashboardProps {
 const INITIAL_QUERY: TicketQuery = { page: 1, pageSize: 10, search: "", status: "", priority: "" };
 
 export function Dashboard({ user, onLogout }: DashboardProps) {
+  // Por aquí se decide qué botones existen. Ojo: ocultar es solo comodidad; el servidor
+  // vuelve a comprobar el rol en cada petición.
   const isAdmin = user.role === "Administrador";
   const meta = useMeta();
   const { notify } = useToasts();
@@ -34,7 +39,9 @@ export function Dashboard({ user, onLogout }: DashboardProps) {
   const [historyOf, setHistoryOf] = useState<number | null>(null);
   const [deleting, setDeleting] = useState<Ticket | null>(null);
 
-  // Si se lanzan varias consultas seguidas, solo cuenta la última
+  // Si se lanzan varias consultas seguidas (por ejemplo al escribir rápido), una respuesta
+  // lenta y vieja podría llegar después de una nueva y pisarla. Este contador lo evita:
+  // solo cuenta la respuesta de la última petición lanzada.
   const latestRequest = useRef(0);
 
   const load = useCallback(async () => {
@@ -53,6 +60,7 @@ export function Dashboard({ user, onLogout }: DashboardProps) {
     }
   }, [query.page, query.pageSize, query.status, query.priority, search, notify]);
 
+  // Cada vez que cambia algo de lo que `load` depende, se vuelve a consultar al servidor.
   useEffect(() => {
     void load();
   }, [load]);
@@ -62,6 +70,7 @@ export function Dashboard({ user, onLogout }: DashboardProps) {
     setQuery((q) => ({ ...q, ...patch, page: 1 }));
   }
 
+  // Este pedazo de código se conecta con TicketTable (el desplegable de estado de cada fila).
   async function changeStatus(ticket: Ticket, status: string) {
     try {
       await api.updateStatus(ticket.id, status);
@@ -73,6 +82,8 @@ export function Dashboard({ user, onLogout }: DashboardProps) {
     await load(); // en ambos casos se vuelve a mostrar el estado real
   }
 
+  // Se ejecuta cuando la persona pulsa "Eliminar" dentro del cuadro de confirmación.
+  // Si un Técnico llegara aquí, el servidor respondería 403 y se mostraría ese error.
   async function confirmDelete() {
     if (!deleting) return;
     const ticket = deleting;

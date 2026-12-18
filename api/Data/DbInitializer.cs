@@ -12,6 +12,9 @@ public static class DemoCredentials
     public const string TechnicianPassword = "Demo-Tecnico-2026";
 }
 
+// Este pedazo de código prepara la base de datos cada vez que arranca la API (Program.cs lo
+// llama justo antes de aceptar peticiones). Su trabajo: migraciones, usuarios iniciales y,
+// de forma opcional, tickets de ejemplo.
 public static class DbInitializer
 {
     // Aplica las migraciones pendientes y crea los usuarios iniciales
@@ -20,8 +23,12 @@ public static class DbInitializer
         using var scope = services.CreateScope();
         var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
 
+        // Crea las tablas si no existen y aplica migraciones nuevas (carpeta Data/Migrations/).
+        // Así una base de datos vieja se actualiza sola sin borrar datos.
         await db.Database.MigrateAsync();
 
+        // Solo se siembra si la tabla de usuarios está vacía. Por eso cambiar las variables
+        // Seed__* en una base que ya tiene usuarios no tiene efecto (hay que borrar el archivo .db).
         if (!await db.Users.AnyAsync())
         {
             // Contraseñas iniciales, por orden de prioridad:
@@ -80,6 +87,8 @@ public static class DbInitializer
             await SeedDemoTicketsAsync(db);
     }
 
+    // Crea 12 tickets de ejemplo con su historial, para que un reclutador vea el panel con
+    // datos reales (paginación, filtros, estados). Solo corre con Seed__DemoTickets=true.
     private static async Task SeedDemoTicketsAsync(AppDbContext db)
     {
         var samples = new (string Requester, string Title, string Category, string Priority, string Status, string Description)[]
@@ -123,6 +132,8 @@ public static class DbInitializer
             db.Tickets.Add(ticket);
             await db.SaveChangesAsync();
 
+            // También se escribe el historial a mano (sin HistoryLog) porque aquí no hay un
+            // usuario autenticado: se simula que los creó el técnico, con fechas pasadas.
             db.TicketHistory.Add(new TicketHistory
             {
                 TicketId = ticket.Id,

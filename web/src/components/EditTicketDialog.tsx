@@ -12,6 +12,9 @@ interface EditTicketDialogProps {
   onSaved: () => void;
 }
 
+// Ventana para editar un ticket existente. Parte de una copia de los datos del ticket, y al
+// guardar llama a api.updateTicket (PUT /api/tickets/{id}); el servidor registra qué campos
+// cambiaron en el historial.
 export function EditTicketDialog({ ticket, onClose, onSaved }: EditTicketDialogProps) {
   const { notify } = useToasts();
   const [value, setValue] = useState<TicketInput>({

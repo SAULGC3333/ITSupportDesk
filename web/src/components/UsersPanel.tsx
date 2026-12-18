@@ -6,6 +6,8 @@ import { errorText, formatDate } from "../format";
 import type { NewUserInput, UserRow } from "../types";
 import { ConfirmDialog } from "./ConfirmDialog";
 
+// Este código se conecta con /api/users (UserEndpoints.cs). Dashboard.tsx solo lo monta si el
+// usuario es Administrador, y aun así el servidor rechazaría a cualquier otro rol.
 const EMPTY_USER: NewUserInput = { username: "", displayName: "", password: "", role: "Técnico" };
 
 // Gestión de usuarios: solo se monta para el Administrador
@@ -17,6 +19,7 @@ export function UsersPanel({ currentUsername }: { currentUsername: string }) {
   const [users, setUsers] = useState<UserRow[]>([]);
   const [form, setForm] = useState<NewUserInput>(EMPTY_USER);
   const [saving, setSaving] = useState(false);
+  // Usuario pendiente de confirmar para eliminar (null = no hay cuadro abierto)
   const [toDelete, setToDelete] = useState<UserRow | null>(null);
 
   const load = useCallback(async () => {

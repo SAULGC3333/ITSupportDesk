@@ -7,6 +7,9 @@ interface TicketFieldsProps {
   onChange: (patch: Partial<TicketInput>) => void;
 }
 
+// Este componente es un buen ejemplo de reutilización: el mismo bloque de campos lo usan
+// TicketForm.tsx (crear) y EditTicketDialog.tsx (editar). Los desplegables vienen de useMeta().
+// Los maxLength coinciden con los límites de TicketValidator.cs en el servidor.
 // Campos del ticket, compartidos por el formulario de alta y la ventana de edición
 export function TicketFields({ value, onChange }: TicketFieldsProps) {
   const meta = useMeta();

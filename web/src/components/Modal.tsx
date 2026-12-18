@@ -1,5 +1,7 @@
 import { useEffect, useId, useRef, type ReactNode } from "react";
 
+// Base de todas las ventanas emergentes (editar, historial, confirmar). Este código se conecta
+// con EditTicketDialog, HistoryDialog y ConfirmDialog, que solo ponen su contenido adentro.
 interface ModalProps {
   title: string;
   onClose: () => void;
@@ -15,6 +17,7 @@ export function Modal({ title, onClose, size = "medium", children }: ModalProps)
 
   useEffect(() => {
     const dialog = ref.current;
+    // showModal() es lo que abre el <dialog> en modo modal (fondo oscuro y foco atrapado).
     if (dialog && !dialog.open) dialog.showModal();
   }, []);
 

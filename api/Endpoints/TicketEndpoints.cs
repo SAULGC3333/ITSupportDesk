@@ -8,7 +8,10 @@ using Microsoft.EntityFrameworkCore;
 
 namespace ITSupportDesk.Api.Endpoints;
 
-// Tickets: requieren sesión. Eliminar exige rol Administrador.
+// Endpoints de tickets (/api/tickets). Todo el grupo exige sesión; eliminar además exige rol
+// Administrador. Este código se conecta con: TicketValidator (validar datos), HistoryLog
+// (auditoría de cada cambio) y, en el frontend, con web/src/pages/Dashboard.tsx, que
+// consume esta lista paginada a través de web/src/api/client.ts.
 public static class TicketEndpoints
 {
     private const int DefaultPageSize = 10;
@@ -16,6 +19,7 @@ public static class TicketEndpoints
 
     public static void MapTicketEndpoints(this IEndpointRouteBuilder app)
     {
+        // Por aquí pasa todo: RequireAuthorization() en el grupo protege TODAS las rutas de abajo.
         var group = app.MapGroup("/api/tickets").RequireAuthorization();
 
         // CONSULTAR TICKETS (paginado y filtrado en el servidor)
@@ -27,10 +31,13 @@ public static class TicketEndpoints
             string? status,
             string? priority) =>
         {
+            // Este pedazo de código evita que alguien pida pageSize=1000000: se limita de 1 a 50.
             var size = Math.Clamp(pageSize ?? DefaultPageSize, 1, MaxPageSize);
 
             var query = db.Tickets.AsNoTracking().AsQueryable();
 
+            // Los filtros se acumulan sobre la misma consulta; EF Core los traduce a un único
+            // SQL con WHERE, así que la base de datos filtra y no la memoria del servidor.
             if (!string.IsNullOrWhiteSpace(status))
                 query = query.Where(t => t.Status == status);
 
@@ -39,6 +46,7 @@ public static class TicketEndpoints
 
             if (!string.IsNullOrWhiteSpace(search))
             {
+                // Búsqueda: por asunto o solicitante (LIKE) o por número exacto de ticket (#12 o 12).
                 var term = search.Trim();
                 var pattern = $"%{EscapeLike(term)}%";
                 var idMatch = int.TryParse(term.TrimStart('#'), out var parsedId) ? parsedId : -1;
@@ -49,6 +57,9 @@ public static class TicketEndpoints
                     t.Id == idMatch);
             }
 
+            // Paginación: primero se cuenta el total filtrado, y con eso se corrige la página
+            // pedida (si piden la 99 pero solo hay 3, se devuelve la 3). El frontend (Dashboard.tsx)
+            // vuelve a ajustar su página con el valor que devuelve el servidor.
             var total = await query.CountAsync();
             var totalPages = Math.Max((int)Math.Ceiling(total / (double)size), 1);
             var current = Math.Clamp(page ?? 1, 1, totalPages);
@@ -60,7 +71,8 @@ public static class TicketEndpoints
                 .Take(size)
                 .ToListAsync();
 
-            // Contadores globales para el dashboard (sin filtros)
+            // También se calculan los contadores de las tarjetas del dashboard. Se hacen sobre
+            // db.Tickets (no sobre `query`) a propósito: ignoran los filtros y la búsqueda.
             var counts = await db.Tickets
                 .GroupBy(t => t.Status)
                 .Select(g => new { Status = g.Key, Count = g.Count() })
@@ -88,6 +100,8 @@ public static class TicketEndpoints
             if (error != null)
                 return Results.BadRequest(new { message = error });
 
+            // Este código convierte la petición validada en la entidad Ticket (Domain/Models.cs).
+            // El estado inicial lo decide el servidor y no el cliente.
             var ticket = new Ticket
             {
                 Title = request.Title.Trim(),
@@ -104,6 +118,8 @@ public static class TicketEndpoints
 
             db.Tickets.Add(ticket);
             await db.SaveChangesAsync(); // necesario para obtener el Id
+
+            // Se registra en el historial DESPUÉS de guardar, porque el historial necesita el Id.
 
             HistoryLog.Add(db, ticket.Id, user, "Creó", $"Ticket «{HistoryLog.Short(ticket.Title)}»");
             await db.SaveChangesAsync();
@@ -128,6 +144,8 @@ public static class TicketEndpoints
             if (error != null)
                 return Results.BadRequest(new { message = error });
 
+            // Track compara valor anterior contra nuevo y solo agrega a la lista lo que cambió.
+            // Si la lista queda vacía (edición sin cambios reales) no se escribe nada en el historial.
             var changes = new List<string>();
             HistoryLog.Track(changes, "Solicitante", ticket.Requester, request.Requester.Trim());
             HistoryLog.Track(changes, "Asunto", ticket.Title, request.Title.Trim());
@@ -168,6 +186,7 @@ public static class TicketEndpoints
             if (request == null || !TicketValidator.Statuses.Contains(request.Status))
                 return Results.BadRequest(new { message = "Estado no válido." });
 
+            // Solo se registra y se actualiza si el estado realmente cambió.
             if (ticket.Status != request.Status)
             {
                 HistoryLog.Add(db, ticket.Id, user, "Cambió estado",
@@ -184,6 +203,8 @@ public static class TicketEndpoints
         });
 
         // HISTORIAL DE UN TICKET (también de tickets ya eliminados)
+        // Consulta TicketHistory directamente por TicketId, sin pasar por la tabla Tickets.
+        // Por eso funciona aunque el ticket ya no exista. Lo muestra HistoryDialog.tsx.
         group.MapGet("/{id:int}/history", async (int id, AppDbContext db) =>
         {
             var history = await db.TicketHistory
@@ -196,6 +217,9 @@ public static class TicketEndpoints
         });
 
         // ELIMINAR TICKET (solo Administrador)
+        // La política se aplica al final de esta ruta (ver .RequireAuthorization("AdminOnly")).
+        // Aunque un Técnico mande la petición a mano, el servidor responde 403: ocultar el botón
+        // en la interfaz es solo comodidad, la seguridad real está aquí.
         group.MapDelete("/{id:int}", async (
             int id,
             ClaimsPrincipal user,
@@ -217,7 +241,7 @@ public static class TicketEndpoints
         }).RequireAuthorization("AdminOnly");
     }
 
-    // Evita que %, _ o \ escritos por el usuario actúen como comodines en LIKE
+    // Este pedazo de código se usa en la búsqueda de arriba. Evita que %, _ o \ escritos por el usuario actúen como comodines en LIKE
     private static string EscapeLike(string value) =>
         value.Replace("\\", "\\\\").Replace("%", "\\%").Replace("_", "\\_");
 }

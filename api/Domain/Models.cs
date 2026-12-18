@@ -1,5 +1,10 @@
 namespace ITSupportDesk.Api.Domain;
 
+// MODELOS DEL DOMINIO: cada clase de este archivo es una tabla de la base de datos.
+// AppDbContext (carpeta Data/) las registra y las migraciones (Data/Migrations/) crean las tablas.
+
+// Los dos roles del sistema. Este código se conecta con Program.cs (política AdminOnly), con
+// UserValidator (rol válido al crear usuarios) y con /api/meta, que se los entrega al frontend.
 public static class Roles
 {
     public const string Admin = "Administrador";
@@ -8,6 +13,7 @@ public static class Roles
     public static readonly string[] All = { Admin, Technician };
 }
 
+// Cuenta de acceso. Por aquí nunca se guarda la contraseña real, solo su hash (PasswordHasher).
 public class User
 {
     public int Id { get; set; }
@@ -18,6 +24,8 @@ public class User
     public DateTime CreatedAt { get; set; }
 }
 
+// Una solicitud de soporte. CreatedBy/UpdatedBy/UpdatedAt dicen quién y cuándo la tocó por
+// última vez; el detalle completo de cada cambio vive en TicketHistory.
 public class Ticket
 {
     public int Id { get; set; }

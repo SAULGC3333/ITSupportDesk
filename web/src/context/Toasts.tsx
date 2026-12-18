@@ -1,5 +1,7 @@
 import { createContext, useCallback, useContext, useMemo, useRef, useState, type ReactNode } from "react";
 
+// Sistema de avisos. Este código se conecta con casi todos los componentes: cuando algo sale
+// bien o mal (crear ticket, error del servidor...) llaman a notify() y aparece el aviso.
 type ToastKind = "success" | "error";
 
 interface Toast {
@@ -23,6 +25,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
     const id = nextId.current++;
     setToasts((current) => [...current, { id, kind, message }]);
 
+    // El aviso se quita solo; los errores duran más para que dé tiempo de leerlos.
     setTimeout(
       () => setToasts((current) => current.filter((t) => t.id !== id)),
       kind === "error" ? 6000 : 3500,

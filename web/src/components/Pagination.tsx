@@ -1,3 +1,5 @@
+// Controles de paginación. No calcula nada por su cuenta: muestra lo que el servidor devolvió
+// (page, total, totalPages) y avisa a Dashboard.tsx cuando la persona cambia de página.
 export const PAGE_SIZES = [10, 25, 50];
 
 interface PaginationProps {

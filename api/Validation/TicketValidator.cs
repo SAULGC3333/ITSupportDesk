@@ -3,10 +3,14 @@ using ITSupportDesk.Api.Contracts;
 namespace ITSupportDesk.Api.Validation;
 
 // Devuelve null si todo está bien, o el mensaje de error si algo falla.
+// Este código se conecta con TicketEndpoints (valida antes de guardar) y con MetaEndpoints
+// (publica las listas de abajo para que el frontend no las duplique). Los límites de longitud
+// coinciden con los atributos maxLength de web/src/components/TicketFields.tsx.
 public static class TicketValidator
 {
     public const string DefaultStatus = "Pendiente";
 
+    // Listas de valores permitidos: son la única fuente de verdad del sistema.
     public static readonly string[] Categories =
         { "Hardware", "Software", "Red e Internet", "Impresoras", "Otros" };
 
@@ -16,6 +20,8 @@ public static class TicketValidator
     public static readonly string[] Statuses =
         { "Pendiente", "En proceso", "Resuelto" };
 
+    // Las reglas se revisan en orden y se devuelve el primer error encontrado.
+    // Validar aquí (y no solo en el navegador) es lo que protege la API de peticiones manuales.
     public static string? Validate(TicketRequest? request)
     {
         if (request == null)

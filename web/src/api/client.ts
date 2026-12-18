@@ -10,6 +10,12 @@ import type {
   UserRow,
 } from "../types";
 
+// API/CLIENT.TS: la ÚNICA capa del frontend que habla con el servidor. Ningún componente usa
+// fetch directamente; todos llaman a funciones de `api` (al final del archivo). Así los errores,
+// la sesión expirada y los tipos se manejan en un solo lugar. Este código se conecta con los
+// endpoints de la carpeta api/Endpoints/ (cada función de abajo corresponde a una ruta).
+
+// Error con el código HTTP incluido, para que los componentes puedan mostrar el mensaje del servidor.
 export class ApiError extends Error {
   readonly status: number;
 
@@ -21,12 +27,15 @@ export class ApiError extends Error {
 }
 
 // App registra aquí qué hacer cuando la sesión expira (mostrar el login)
+// (App.tsx lo configura al arrancar). Por aquí se entera el frontend de que la cookie venció.
 let onUnauthorized: () => void = () => {};
 
 export function setUnauthorizedHandler(handler: () => void) {
   onUnauthorized = handler;
 }
 
+// Saca el texto de error de la respuesta del servidor (los endpoints devuelven { message }).
+// También traduce el 403 a un mensaje claro para un Técnico que intente una acción de administrador.
 async function errorMessage(response: Response, fallback: string): Promise<string> {
   if (response.status === 403) return "No tienes permisos para esta acción.";
 
@@ -40,6 +49,8 @@ async function errorMessage(response: Response, fallback: string): Promise<strin
   return fallback;
 }
 
+// Este pedazo de código es el centro de todo: hace el fetch, detecta sesión expirada,
+// convierte errores HTTP en ApiError y devuelve el JSON ya tipado.
 async function request<T>(
   path: string,
   init: RequestInit = {},
@@ -62,6 +73,7 @@ async function request<T>(
   return (await response.json()) as T;
 }
 
+// Atajo para armar peticiones con cuerpo JSON.
 function json(method: string, body?: unknown): RequestInit {
   return {
     method,
@@ -70,6 +82,8 @@ function json(method: string, body?: unknown): RequestInit {
   };
 }
 
+// Convierte los filtros de pantalla en parámetros de URL para GET /api/tickets.
+// Solo se envían los filtros que tienen valor. Se exporta para poder probarla (client.test.ts).
 export function ticketQueryString(query: TicketQuery): string {
   const params = new URLSearchParams({
     page: String(query.page),
@@ -83,6 +97,7 @@ export function ticketQueryString(query: TicketQuery): string {
   return params.toString();
 }
 
+// Objeto que usan los componentes: api.listTickets(...), api.login(...), etc.
 export const api = {
   // Sesión
   login: (username: string, password: string) =>

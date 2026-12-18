@@ -11,6 +11,8 @@ interface TicketTableProps {
   onDelete: (ticket: Ticket) => void;
 }
 
+// Tabla de tickets. Solo dibuja: cada acción (editar, historial, eliminar, cambiar estado)
+// se la avisa a Dashboard.tsx mediante las funciones recibidas por props.
 // Todo el contenido de los tickets se muestra como texto: React escapa el HTML,
 // así que un "<script>" escrito en un ticket se ve literal y no se ejecuta.
 export function TicketTable({ tickets, isAdmin, onStatusChange, onEdit, onHistory, onDelete }: TicketTableProps) {

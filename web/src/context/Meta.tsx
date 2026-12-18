@@ -1,6 +1,9 @@
 import { createContext, useContext, type ReactNode } from "react";
 import type { Meta } from "../types";
 
+// Contexto con los valores permitidos que descargó App.tsx desde /api/meta. Cualquier
+// componente que necesite categorías, prioridades, estados o roles los lee con useMeta()
+// en lugar de tenerlos escritos a mano (así el servidor es la única fuente de verdad).
 const MetaContext = createContext<Meta | null>(null);
 
 // Categorías, prioridades, estados y roles vienen del servidor: una sola fuente de verdad

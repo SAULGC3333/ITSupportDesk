@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 
-// Devuelve el valor solo después de que deje de cambiar durante `delay` ms
+// Se usa en Dashboard.tsx con la caja de búsqueda: sin esto se haría una petición al servidor
+// por cada tecla pulsada. Devuelve el valor solo después de que deje de cambiar durante `delay` ms
 export function useDebounce<T>(value: T, delay = 300): T {
   const [debounced, setDebounced] = useState(value);
 

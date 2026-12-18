@@ -8,11 +8,15 @@ using Microsoft.EntityFrameworkCore;
 
 namespace ITSupportDesk.Api.Endpoints;
 
-// Gestión de usuarios: solo Administrador
+// Gestión de usuarios (/api/users): solo Administrador. Este código se conecta con
+// Validation/UserValidator.cs (reglas de datos), Security/PasswordHasher.cs (nunca se guarda
+// la contraseña en claro) y con web/src/components/UsersPanel.tsx, que es su pantalla.
 public static class UserEndpoints
 {
     public static void MapUserEndpoints(this IEndpointRouteBuilder app)
     {
+        // Por aquí se protege todo el grupo de una vez: cualquier ruta nueva que se agregue
+        // dentro de este grupo queda automáticamente restringida a administradores.
         var group = app.MapGroup("/api/users").RequireAuthorization("AdminOnly");
 
         // LISTAR USUARIOS
@@ -20,6 +24,7 @@ public static class UserEndpoints
         {
             var users = await db.Users
                 .OrderBy(u => u.Username)
+                // Se proyectan solo los campos públicos: el hash de la contraseña jamás sale de la API.
                 .Select(u => new { u.Id, u.Username, u.DisplayName, u.Role, u.CreatedAt })
                 .ToListAsync();
 
@@ -34,6 +39,8 @@ public static class UserEndpoints
             if (error != null)
                 return Results.BadRequest(new { message = error });
 
+            // El nombre de usuario se guarda en minúsculas; AuthEndpoints también lo normaliza
+            // al iniciar sesión, así "Admin" y "admin" son la misma cuenta.
             var username = request.Username.Trim().ToLowerInvariant();
 
             if (await db.Users.AnyAsync(u => u.Username == username))
@@ -71,6 +78,8 @@ public static class UserEndpoints
             if (user == null)
                 return Results.NotFound();
 
+            // Dos protecciones para no dejar el sistema inutilizable: no borrarse a uno mismo
+            // y no eliminar al último administrador.
             if (user.Id.ToString() == current.FindFirstValue(ClaimTypes.NameIdentifier))
                 return Results.BadRequest(new { message = "No puedes eliminar tu propia cuenta." });
 

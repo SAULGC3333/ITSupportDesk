@@ -4,11 +4,13 @@ import { errorText, formatDate } from "../format";
 import type { HistoryEntry } from "../types";
 import { Modal } from "./Modal";
 
+// Muestra la bitácora de un ticket (quién, qué y cuándo), que viene de TicketHistory en el servidor.
 export function HistoryDialog({ ticketId, onClose }: { ticketId: number; onClose: () => void }) {
   const [entries, setEntries] = useState<HistoryEntry[] | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
+    // `cancelled` evita actualizar el estado si la ventana se cierra antes de que llegue la respuesta.
     let cancelled = false;
 
     api

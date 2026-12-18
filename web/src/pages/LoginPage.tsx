@@ -3,6 +3,9 @@ import { api } from "../api/client";
 import { errorText } from "../format";
 import type { CurrentUser } from "../types";
 
+// Pantalla de inicio de sesión. Llama a api.login (POST /api/auth/login, AuthEndpoints.cs);
+// si sale bien avisa a App.tsx con onLoggedIn y App cambia al panel. Los mensajes de error
+// (credenciales malas o bloqueo por intentos) vienen tal cual del servidor.
 export function LoginPage({ onLoggedIn }: { onLoggedIn: (user: CurrentUser) => void }) {
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
@@ -17,6 +20,7 @@ export function LoginPage({ onLoggedIn }: { onLoggedIn: (user: CurrentUser) => v
     try {
       onLoggedIn(await api.login(username.trim(), password));
     } catch (e) {
+      // Se borra la contraseña tras un fallo, como hacen los formularios de login serios.
       setError(errorText(e));
       setPassword("");
       setBusy(false);

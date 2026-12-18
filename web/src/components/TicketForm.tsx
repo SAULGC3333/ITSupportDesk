@@ -6,10 +6,13 @@ import { errorText } from "../format";
 import type { TicketInput } from "../types";
 import { TicketFields } from "./TicketFields";
 
+// Valores iniciales de un formulario vacío.
 export function emptyTicket(defaultPriority: string, defaultCategory: string): TicketInput {
   return { requester: "", title: "", category: defaultCategory, priority: defaultPriority, description: "" };
 }
 
+// Formulario "Registrar solicitud". Al guardar llama a api.createTicket (POST /api/tickets)
+// y avisa a Dashboard con onCreated para que recargue la lista y las estadísticas.
 export function TicketForm({ onCreated }: { onCreated: () => void }) {
   const meta = useMeta();
   const { notify } = useToasts();

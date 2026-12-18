@@ -1,3 +1,6 @@
+// Funciones pequeñas de formato que comparten varios componentes (tablas, historial, usuarios).
+
+// Muestra fechas en formato corto y local; devuelve "—" si no hay fecha.
 export function formatDate(value: string | null | undefined): string {
   if (!value) return "—";
 
@@ -16,6 +19,7 @@ export function slug(value: string): string {
     .replace(/\s+/g, "-");
 }
 
+// Convierte cualquier error capturado (catch) en un texto seguro para mostrar al usuario.
 export function errorText(error: unknown): string {
   return error instanceof Error ? error.message : "Ocurrió un error inesperado.";
 }
